@@ -48,6 +48,7 @@ drop policy if exists "letter is public" on public.letter;
 create policy "letter is public" on public.letter for select to anon, authenticated using (true);
 
 revoke all on public.note_keys, public.admin_secret from anon, authenticated;
+grant select on public.notes, public.letter to anon, authenticated;
 revoke insert, update, delete, truncate on public.notes, public.letter from anon, authenticated;
 
 -- 관리자 비밀번호 확인
