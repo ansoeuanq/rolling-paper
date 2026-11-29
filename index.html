@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>단 한 사람을 위한 편지</title>
+<meta name="description" content="하얀 판에 포스트잇으로 마음을 붙이는 롤링페이퍼">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&display=swap">
+<style id="main-css">
+/* 레이아웃: 하늘색 바탕 위 제목 → [1] 하얀 판에 포스트잇 + 작성 카드 / [2] 줄 노트 편지지 → 아래 1·2 페이지 번호 */
+:root {
+  --sky: #e6f3ff;
+  --board: #ffffff;
+  --ink: #34304a;
+  --muted: #6f6a86;
+  --sun: #ffc93c;
+  --coral: #ff6f61;
+  --rule: #cfe3f6;
+  --n-yellow: #fff1a1;
+  --n-pink: #ffd2df;
+  --n-mint: #c6f1da;
+  --n-sky: #cde6ff;
+  --n-lav: #e2d6ff;
+  --f-title: "Jua", "Gowun Dodum", system-ui, sans-serif;
+  --f-hand: "Gaegu", "Gowun Dodum", system-ui, sans-serif;
+  --f-body: "Gowun Dodum", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 8%, #ffe9a8 0 6px, transparent 7px),
+    radial-gradient(circle at 88% 14%, #ffc9d6 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 4%, #bfe9d1 0 4px, transparent 5px),
+    radial-gradient(circle at 30% 18%, #d9ccff 0 4px, transparent 5px),
+    var(--sky);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: calc(32px + env(safe-area-inset-top, 0px)) calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 24px;
+}
+header { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.eyebrow {
+  font-size: 13px; letter-spacing: .12em; color: var(--muted);
+  background: var(--board); padding: 2px 12px; border-radius: 999px;
+}
+h1 {
+  font-family: var(--f-title); font-weight: 400;
+  font-size: clamp(32px, 7vw, 56px); line-height: 1.15; margin: 0;
+  text-wrap: balance;
+}
+h1 .hl { background: linear-gradient(transparent 58%, var(--sun) 58% 90%, transparent 90%); padding: 0 4px; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, .swatch input:focus-visible + span {
+  outline: 3px solid var(--coral); outline-offset: 2px;
+}
+.notice { text-align: center; color: var(--muted); margin: 0; min-height: 1.6em; }
+
+/* 아래 페이지 번호 */
+.pager { display: flex; gap: 12px; justify-content: center; align-items: center; }
+.pager a {
+  font-family: var(--f-title); font-size: 20px; text-decoration: none; color: var(--ink);
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.7); border: 2px solid transparent;
+}
+.pager a[aria-current="page"] { background: var(--ink); color: var(--board); }
+.pager .dash { width: 18px; height: 2px; background: var(--muted); opacity: .4; }
+
+/* 1페이지: 하얀 판 */
+.board {
+  background: var(--board);
+  border-radius: 20px;
+  box-shadow: 0 2px 0 #d5e6f5, 0 18px 40px -20px rgba(52, 48, 74, .35);
+  padding: 32px 20px;
+  min-height: 320px;
+  display: flex; flex-wrap: wrap; gap: 28px 20px; justify-content: center; align-content: flex-start; align-items: flex-start;
+}
+.empty { margin: auto; text-align: center; color: var(--muted); font-family: var(--f-hand); font-size: 22px; }
+.note {
+  --bg: var(--n-yellow);
+  position: relative;
+  width: 220px; min-height: 180px;
+  padding: 26px 16px 14px;
+  background: var(--bg);
+  box-shadow: 0 10px 14px -10px rgba(52,48,74,.4);
+  transform: rotate(var(--r, 0deg));
+  transition: transform .2s ease;
+  display: flex; flex-direction: column; gap: 8px;
+  font-family: var(--f-hand);
+}
+.note:hover, .note.open { transform: rotate(0deg) translateY(-3px); }
+.note::before {
+  content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 22px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255,255,255,.65); box-shadow: 0 1px 2px rgba(52,48,74,.15);
+}
+.note p { margin: 0; font-size: 21px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; }
+.note.long p { max-height: calc(21px * 1.35 * 8); overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+.note.long.open p { max-height: none; -webkit-mask-image: none; mask-image: none; }
+.note .from { font-size: 18px; font-weight: 700; text-align: right; color: var(--muted); overflow-wrap: anywhere; }
+.note .mine { position: absolute; top: 4px; left: 8px; font-size: 14px; color: var(--muted); }
+.note .acts { display: flex; justify-content: space-between; gap: 8px; }
+.note .link {
+  font: inherit; font-size: 16px; background: none; border: 0; color: var(--ink);
+  cursor: pointer; padding: 0 2px; text-decoration: underline;
+}
+.note .link.del { color: var(--coral); margin-left: auto; }
+.c-yellow { --bg: var(--n-yellow); } .c-pink { --bg: var(--n-pink); } .c-mint { --bg: var(--n-mint); }
+.c-sky { --bg: var(--n-sky); } .c-lav { --bg: var(--n-lav); }
+.note.new { animation: stick .55s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes stick {
+  from { transform: translateY(-40px) scale(1.15) rotate(calc(var(--r) * -3)); opacity: 0; }
+  to { transform: rotate(var(--r)); opacity: 1; }
+}
+
+/* 카드 */
+.card {
+  background: var(--board); border-radius: 20px; padding: 24px 20px;
+  display: grid; gap: 16px; max-width: 560px; width: 100%; justify-self: center;
+  box-shadow: 0 18px 40px -24px rgba(52,48,74,.35);
+}
+.card h2 { font-family: var(--f-title); font-weight: 400; font-size: 24px; margin: 0; }
+.card p { margin: 0; }
+label { font-size: 14px; color: var(--muted); display: grid; gap: 4px; }
+input[type="text"], input[type="password"], textarea {
+  font: inherit; color: var(--ink); border: 2px solid var(--rule); border-radius: 12px;
+  padding: 10px 12px; background: var(--board); width: 100%;
+}
+#noteText {
+  font-family: var(--f-hand); font-size: 22px; line-height: 1.35; min-height: 200px; resize: vertical;
+  background: var(--bg); border-color: transparent;
+}
+.counter { justify-self: end; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+legend { font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.swatch span {
+  display: block; width: 36px; height: 36px; border-radius: 10px; background: var(--bg);
+  border: 2px solid rgba(52,48,74,.12); cursor: pointer;
+}
+.swatch input:checked + span { border-color: var(--ink); transform: scale(1.08); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn {
+  font-family: var(--f-title); font-size: 18px; border: 0; border-radius: 999px;
+  padding: 10px 24px; background: var(--coral); color: #fff; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+.hint { font-size: 14px; color: var(--muted); }
+
+/* 2페이지: 편지지 */
+.letter {
+  background-color: var(--board);
+  background-image: repeating-linear-gradient(transparent 0 35px, var(--rule) 35px 36px);
+  background-position: 0 14px;
+  border-radius: 6px 6px 20px 20px;
+  box-shadow: 0 18px 40px -20px rgba(52,48,74,.35);
+  border-top: 10px solid var(--sun);
+  padding: 28px clamp(20px, 6vw, 64px) 40px;
+  max-width: 760px; width: 100%; justify-self: center;
+  font-family: var(--f-hand); font-size: 23px; line-height: 36px;
+  display: grid; gap: 0;
+}
+.letter-head { display: flex; justify-content: flex-end; margin-bottom: 18px; line-height: 1.4; font-family: var(--f-body); font-size: 16px; }
+.letter .to, .letter .sign { font-weight: 700; margin: 0; }
+.letter .sign { text-align: right; margin-top: 36px; }
+.letter .body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.letter .placeholder { color: var(--muted); }
+.letter textarea, .letter input[type="text"] {
+  font-family: var(--f-hand); font-size: 23px; line-height: 36px; background: transparent;
+  border: 2px dashed var(--rule); border-radius: 8px; padding: 0 8px;
+}
+.letter textarea { min-height: 540px; resize: vertical; }
+.editor { display: grid; gap: 12px; }
+.editor .row { display: flex; gap: 10px; flex-wrap: wrap; font-family: var(--f-body); font-size: 16px; line-height: 1.6; align-items: center; }
+
+/* 맨 아래 관리자 */
+footer { display: grid; justify-items: center; gap: 12px; }
+.admin-link { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .board { padding: 28px 12px; gap: 22px 12px; }
+  .note { width: calc(50% - 6px); min-height: 150px; padding: 22px 10px 10px; }
+  .note p { font-size: 18px; }
+  .note.long p { max-height: calc(18px * 1.35 * 8); }
+  .note.open { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note, .note.new { animation: none; transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ROLLING PAPER</span>
+    <h1>단 한 사람을 <span class="hl">위한 편지</span></h1>
+  </header>
+
+  <p class="notice" id="notice" role="status">판을 불러오는 중이에요…</p>
+
+  <section id="page1" aria-label="1페이지">
+    <div class="board" id="board">
+      <p class="empty">아직 붙은 포스트잇이 없어요.<br>아래에서 첫 마음을 남겨 주세요!</p>
+    </div>
+  </section>
+
+  <section id="page1Form" aria-label="포스트잇 쓰기">
+    <form class="card" id="composer">
+      <h2 id="composerTitle">포스트잇 붙이기</h2>
+      <label for="noteName">이름 (비워 두면 '익명')
+        <input type="text" id="noteName" maxlength="20" autocomplete="off" placeholder="예: 같은 반 지민">
+      </label>
+      <label for="noteText">전하고 싶은 말
+        <textarea id="noteText" class="c-yellow" maxlength="1000" required placeholder="생일 축하해! 올해도 많이 웃자 :)"></textarea>
+      </label>
+      <span class="counter" id="counter">0 / 1000</span>
+      <fieldset>
+        <legend>포스트잇 색</legend>
+        <div class="swatches" id="swatches"></div>
+      </fieldset>
+      <div class="btns">
+        <button class="btn" id="postBtn" type="submit">판에 붙이기</button>
+        <span class="hint" id="editHint" hidden>이 기기에서 붙인 포스트잇은 언제든 고칠 수 있어요.</span>
+      </div>
+    </form>
+  </section>
+
+  <section id="page2" aria-label="2페이지" hidden>
+    <article class="letter">
+      <div class="letter-head">
+        <button class="btn ghost" id="editBtn" type="button" hidden>편지 쓰기</button>
+      </div>
+      <div id="letterView">
+        <p class="to" id="lTo"></p>
+        <p class="body" id="lBody"><span class="placeholder">아직 편지가 도착하지 않았어요. 곧 올 거예요!</span></p>
+        <p class="sign" id="lFrom"></p>
+      </div>
+      <form class="editor" id="letterForm" hidden>
+        <div class="row"><label for="eTo">받는 사람</label><input type="text" id="eTo" maxlength="40" placeholder="To. 사랑하는 너에게"></div>
+        <textarea id="eBody" maxlength="20000" aria-label="편지 내용" placeholder="하고 싶은 이야기를 마음껏 적어 주세요."></textarea>
+        <div class="row"><label for="eFrom">보내는 사람</label><input type="text" id="eFrom" maxlength="40" placeholder="From. 나"></div>
+        <div class="row">
+          <button class="btn" id="saveBtn" type="submit">편지 저장</button>
+          <button class="btn ghost" id="cancelBtn" type="button">그만 쓰기</button>
+          <span id="draftNote"></span>
+        </div>
+      </form>
+    </article>
+  </section>
+
+  <nav class="pager" aria-label="페이지">
+    <a href="#p1" id="go1" aria-label="1페이지">1</a>
+    <span class="dash" aria-hidden="true"></span>
+    <a href="#p2" id="go2" aria-label="2페이지">2</a>
+  </nav>
+
+  <section class="card" id="sendCard" aria-label="받는 사람에게 보내기" hidden>
+    <h2>받는 사람에게 보내기</h2>
+    <p class="hint">관리자에게만 보이는 칸이에요. 받는 사람은 계정 없이 링크만 열면 돼요.</p>
+    <div class="btns">
+      <button class="btn" id="copyBtn" type="button">링크 복사</button>
+      <button class="btn ghost" id="exportBtn" type="button">보관용 파일 저장</button>
+    </div>
+    <p class="hint" id="sendNote"></p>
+  </section>
+
+  <footer>
+    <button class="admin-link" id="adminToggle" type="button">관리자</button>
+    <form class="card" id="adminForm" hidden>
+      <label for="adminPw">관리자 비밀번호
+        <input type="password" id="adminPw" autocomplete="current-password" required>
+      </label>
+      <div class="btns">
+        <button class="btn" id="adminBtn" type="submit">들어가기</button>
+        <span class="hint" id="adminNote"></span>
+      </div>
+    </form>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const MAX = 1000;
+const COLORS = { yellow: "노랑", pink: "분홍", mint: "민트", sky: "하늘", lav: "보라" };
+const notice = (t) => { $("#notice").textContent = t; };
+const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tilt = (id) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 9) - 4) * 1.2; };
+const store = {
+  get(k, s = localStorage) { try { return s.getItem(k); } catch { return null; } },
+  set(k, v, s = localStorage) { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch {} },
+};
+
+const cfg = window.RP_CONFIG || {};
+const sb = cfg.url && cfg.key && window.supabase ? window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } }) : null;
+
+/* 이 기기에서 붙인 포스트잇을 알아보는 열쇠 (계정 대신) */
+let myKey = store.get("rp-key");
+if (!myKey) { myKey = crypto.randomUUID() + crypto.randomUUID(); store.set("rp-key", myKey); }
+let myId = store.get("rp-note-id");
+
+let adminPw = store.get("rp-admin", sessionStorage);
+let isAdmin = false;
+let known = null, notes = [], myNote = null, formTouched = false;
+let letter = { to: "", body: "", from: "" };
+
+/* 페이지 1·2 */
+function showPage() {
+  const two = location.hash === "#p2";
+  $("#page1").hidden = two;
+  $("#page1Form").hidden = two;
+  $("#page2").hidden = !two;
+  $(two ? "#go2" : "#go1").setAttribute("aria-current", "page");
+  $(two ? "#go1" : "#go2").removeAttribute("aria-current");
+}
+addEventListener("hashchange", () => { showPage(); scrollTo(0, 0); });
+showPage();
+
+/* 색 고르기 */
+const setColor = (key) => {
+  $("#color-" + key).checked = true;
+  $("#noteText").className = "c-" + key;
+};
+for (const [key, label] of Object.entries(COLORS)) {
+  const l = document.createElement("label");
+  l.className = "swatch c-" + key;
+  l.title = label;
+  const i = document.createElement("input");
+  i.type = "radio"; i.name = "color"; i.value = key; i.id = "color-" + key; i.checked = key === "yellow";
+  i.setAttribute("aria-label", label);
+  i.addEventListener("change", () => setColor(key));
+  l.append(i, document.createElement("span"));
+  $("#swatches").append(l);
+}
+const updateCounter = () => { $("#counter").textContent = $("#noteText").value.length + " / " + MAX; };
+$("#noteText").addEventListener("input", updateCounter);
+$("#composer").addEventListener("input", () => { formTouched = true; });
+
+function syncComposer() {
+  const editing = !!myNote;
+  $("#composerTitle").textContent = editing ? "내 포스트잇 고치기" : "포스트잇 붙이기";
+  $("#postBtn").textContent = editing ? "고쳐서 다시 붙이기" : "판에 붙이기";
+  $("#editHint").hidden = !editing;
+  if (editing && !formTouched) {
+    $("#noteName").value = myNote.name;
+    $("#noteText").value = myNote.text;
+    setColor(myNote.color);
+    updateCounter();
+  }
+}
+
+/* 포스트잇 그리기 */
+function readNote(r) {
+  return {
+    id: String(r.id),
+    name: str(r.name, 20).trim(),
+    text: str(r.body, MAX),
+    color: Object.hasOwn(COLORS, r.color) ? r.color : "yellow",
+  };
+}
+
+function renderNotes() {
+  myNote = notes.find((n) => n.id === myId) || null;
+  const board = $("#board");
+  board.replaceChildren();
+  if (!notes.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.append("아직 붙은 포스트잇이 없어요.", document.createElement("br"), "아래에서 첫 마음을 남겨 주세요!");
+    board.append(p);
+  }
+  for (const n of notes) {
+    const el = document.createElement("div");
+    el.className = "note c-" + n.color + (known && !known.has(n.id) ? " new" : "") + (n.text.length > 140 ? " long" : "");
+    el.style.setProperty("--r", tilt(n.id) + "deg");
+    const p = document.createElement("p"); p.textContent = n.text;
+    const from = document.createElement("span"); from.className = "from";
+    from.textContent = "– " + (n.name || "익명");
+    el.append(p, from);
+    if (n.id === myId) {
+      const m = document.createElement("span"); m.className = "mine"; m.textContent = "내 포스트잇";
+      el.append(m);
+    }
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (n.text.length > 140) acts.append(moreButton(el));
+    if (n.id === myId) acts.append(editButton());
+    if (isAdmin) acts.append(deleteButton(n.id));
+    if (acts.childElementCount) el.append(acts);
+    board.append(el);
+  }
+  known = new Set(notes.map((n) => n.id));
+  syncComposer();
+}
+
+function moreButton(el) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "link"; b.textContent = "더 보기";
+  b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", () => {
+    const open = el.classList.toggle("open");
+    b.textContent = open ? "접기" : "더 보기";
+    b.setAttribute("aria-expanded", String(open));
+  });
+  return b;
+}
+
+function editButton() {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "link"; b.textContent = "고치기";
+  b.addEventListener("click", () => {
+    formTouched = false; syncComposer();
+    $("#noteText").focus();
+    $("#composer").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  return b;
+}
+
+function deleteButton(id) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "link del"; b.textContent = "떼기";
+  let timer = 0;
+  b.addEventListener("click", async () => {
+    if (!b.dataset.armed) {
+      b.dataset.armed = "1"; b.textContent = "정말 뗄까요?";
+      timer = setTimeout(() => { delete b.dataset.armed; b.textContent = "떼기"; }, 3000);
+      return;
+    }
+    clearTimeout(timer); b.disabled = true;
+    const { error } = await sb.rpc("delete_note", { p_password: adminPw, p_id: id });
+    if (error) { notice("포스트잇을 떼지 못했어요. 잠시 뒤 다시 해 주세요."); b.disabled = false; return; }
+    loadNotes();
+  });
+  return b;
+}
+
+/* 불러오기 (15초마다 새로 고침) */
+async function loadNotes() {
+  const { data, error } = await sb.from("notes").select("id,name,body,color").order("created_at", { ascending: true }).limit(1000);
+  if (error) { notice("판을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."); return; }
+  notice("");
+  const next = (data || []).map(readNote).filter((n) => n.text);
+  if (known && JSON.stringify(next) === JSON.stringify(notes)) return; // 바뀐 게 없으면 그대로 (펼친 포스트잇 유지)
+  notes = next;
+  renderNotes();
+}
+async function loadLetter() {
+  const { data } = await sb.from("letter").select("to_name,body,from_name").eq("id", 1).maybeSingle();
+  if (!data) return;
+  letter = { to: str(data.to_name, 40), body: str(data.body, 20000), from: str(data.from_name, 40) };
+  if ($("#letterForm").hidden) renderLetter();
+}
+
+/* 포스트잇 붙이기·고치기 */
+$("#composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return;
+  const text = $("#noteText").value.trim().slice(0, MAX);
+  if (!text) return;
+  const editing = !!myNote;
+  const btn = $("#postBtn"); btn.disabled = true;
+  const { data, error } = await sb.rpc("post_note", {
+    p_key: myKey,
+    p_name: $("#noteName").value.trim().slice(0, 20),
+    p_body: text,
+    p_color: document.querySelector('input[name="color"]:checked').value,
+  });
+  btn.disabled = false;
+  if (error) {
+    notice(/full/.test(error.message) ? "판이 꽉 찼어요." : "붙이지 못했어요. 잠시 뒤 다시 해 주세요.");
+    return;
+  }
+  myId = String(data); store.set("rp-note-id", myId);
+  formTouched = false;
+  notice(editing ? "포스트잇을 고쳤어요!" : "포스트잇이 판에 붙었어요!");
+  loadNotes();
+});
+
+/* 편지 */
+function renderLetter() {
+  $("#lTo").textContent = letter.to;
+  $("#lFrom").textContent = letter.from;
+  const body = $("#lBody");
+  if (letter.body) body.textContent = letter.body;
+  else {
+    body.replaceChildren();
+    const s = document.createElement("span"); s.className = "placeholder";
+    s.textContent = "아직 편지가 도착하지 않았어요. 곧 올 거예요!";
+    body.append(s);
+  }
+  $("#editBtn").textContent = letter.body ? "편지 고치기" : "편지 쓰기";
+}
+
+const DRAFT = "letter-draft";
+const readDraft = () => { try { return JSON.parse(store.get(DRAFT) || "null"); } catch { return null; } };
+
+function openEditor(on) {
+  $("#letterForm").hidden = !on;
+  $("#letterView").hidden = on;
+  $("#editBtn").hidden = on || !isAdmin;
+  if (!on) { renderLetter(); return; }
+  const draft = readDraft();
+  const src = draft || letter;
+  $("#eTo").value = src.to || ""; $("#eBody").value = src.body || ""; $("#eFrom").value = src.from || "";
+  $("#draftNote").textContent = draft ? "저장하지 않은 초안을 불러왔어요." : "";
+  $("#eBody").focus();
+}
+let draftTimer = 0;
+$("#letterForm").addEventListener("input", () => {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    store.set(DRAFT, JSON.stringify({ to: $("#eTo").value, body: $("#eBody").value, from: $("#eFrom").value }));
+    $("#draftNote").textContent = "이 기기에 초안을 임시 보관했어요.";
+  }, 600);
+});
+$("#editBtn").addEventListener("click", () => openEditor(true));
+$("#cancelBtn").addEventListener("click", () => openEditor(false));
+$("#letterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#saveBtn"); btn.disabled = true;
+  const next = { to: $("#eTo").value.trim().slice(0, 40), body: $("#eBody").value.slice(0, 20000), from: $("#eFrom").value.trim().slice(0, 40) };
+  const { error } = await sb.rpc("save_letter", { p_password: adminPw, p_to: next.to, p_body: next.body, p_from: next.from });
+  btn.disabled = false;
+  if (error) { notice("편지를 저장하지 못했어요. 초안은 이 기기에 남아 있으니 다시 저장해 주세요."); return; }
+  clearTimeout(draftTimer); store.set(DRAFT, null);
+  letter = next;
+  openEditor(false); notice("편지를 저장했어요.");
+});
+
+/* 관리자 */
+function setAdmin(on) {
+  isAdmin = on;
+  $("#editBtn").hidden = !on || !$("#letterForm").hidden;
+  $("#sendCard").hidden = !on;
+  $("#adminForm").hidden = true;
+  $("#adminToggle").textContent = on ? "관리자 나가기" : "관리자";
+  renderNotes();
+}
+$("#adminToggle").addEventListener("click", () => {
+  if (isAdmin) {
+    adminPw = null; store.set("rp-admin", null, sessionStorage);
+    openEditor(false); setAdmin(false); return;
+  }
+  $("#adminForm").hidden = !$("#adminForm").hidden;
+  if (!$("#adminForm").hidden) $("#adminPw").focus();
+});
+$("#adminForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return;
+  const pw = $("#adminPw").value;
+  const btn = $("#adminBtn"); btn.disabled = true;
+  const { data, error } = await sb.rpc("is_admin", { p_password: pw });
+  btn.disabled = false;
+  if (error || data !== true) { $("#adminNote").textContent = "비밀번호가 맞지 않아요."; return; }
+  adminPw = pw; store.set("rp-admin", pw, sessionStorage);
+  $("#adminPw").value = ""; $("#adminNote").textContent = "";
+  setAdmin(true);
+});
+
+/* 받는 사람에게 보내기 */
+$("#copyBtn").addEventListener("click", async () => {
+  const url = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(url); $("#sendNote").textContent = "링크를 복사했어요: " + url; }
+  catch { $("#sendNote").textContent = "이 링크를 보내 주세요: " + url; }
+});
+
+function buildExport() {
+  const css = $("#main-css").textContent;
+  const noteHtml = notes.length
+    ? notes.map((n) =>
+        `<div class="note c-${n.color}" style="--r:${tilt(n.id)}deg"><p>${esc(n.text)}</p><span class="from">– ${esc(n.name || "익명")}</span></div>`
+      ).join("")
+    : `<p class="empty">아직 붙은 포스트잇이 없어요.</p>`;
+  const body = letter.body ? esc(letter.body) : `<span class="placeholder">아직 편지가 도착하지 않았어요.</span>`;
+  return `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단 한 사람을 위한 편지</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&display=swap">
+<style>${css}</style></head><body>
+<div class="wrap">
+<header><span class="eyebrow">ROLLING PAPER</span><h1>단 한 사람을 <span class="hl">위한 편지</span></h1></header>
+<section id="page1" aria-label="1페이지"><div class="board">${noteHtml}</div></section>
+<section id="page2" aria-label="2페이지" hidden><article class="letter">
+<p class="to">${esc(letter.to)}</p><p class="body">${body}</p><p class="sign">${esc(letter.from)}</p>
+</article></section>
+<nav class="pager" aria-label="페이지"><a href="#p1" id="go1">1</a><span class="dash"></span><a href="#p2" id="go2">2</a></nav>
+</div>
+<script>
+function show(){var t=location.hash==="#p2";document.getElementById("page1").hidden=t;document.getElementById("page2").hidden=!t;
+document.getElementById(t?"go2":"go1").setAttribute("aria-current","page");document.getElementById(t?"go1":"go2").removeAttribute("aria-current");}
+addEventListener("hashchange",function(){show();scrollTo(0,0)});show();
+<\/script></body></html>`;
+}
+$("#exportBtn").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([buildExport()], { type: "text/html;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: "단 한 사람을 위한 편지.html" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("#sendNote").textContent = "지금까지의 포스트잇과 편지를 파일로 저장했어요.";
+});
+
+/* 시작 */
+(async () => {
+  if (!sb) { notice("아직 저장소가 연결되지 않았어요. (config.js 설정 필요)"); return; }
+  if (adminPw) {
+    const { data } = await sb.rpc("is_admin", { p_password: adminPw });
+    if (data === true) setAdmin(true); else { adminPw = null; store.set("rp-admin", null, sessionStorage); }
+  }
+  await Promise.all([loadNotes(), loadLetter()]);
+  setInterval(() => { if (!document.hidden) { loadNotes(); loadLetter(); } }, 15000);
+})();
+</script>
+</body>
+</html>
