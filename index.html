@@ -193,6 +193,27 @@ legend { font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 6px; }
 footer { display: grid; justify-items: center; gap: 12px; }
 .admin-link { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; }
 
+/* 오른쪽 아래 노래 버튼과 작은 플레이어 */
+.music {
+  position: fixed; z-index: 20;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid; justify-items: end; gap: 8px;
+}
+.music-btn {
+  font-family: var(--f-title); font-size: 16px; border: 0; border-radius: 999px;
+  padding: 10px 18px; background: var(--ink); color: var(--board); cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(52,48,74,.5);
+}
+.music-btn[aria-pressed="true"] { background: var(--coral); }
+.player {
+  width: min(280px, calc(100vw - 32px)); aspect-ratio: 16 / 9; max-width: 100%;
+  border-radius: 12px; overflow: hidden; background: var(--ink);
+  box-shadow: 0 12px 28px -12px rgba(52,48,74,.6);
+}
+.player iframe { width: 100%; height: 100%; border: 0; display: block; }
+.wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
 @media (max-width: 480px) {
   .board { padding: 28px 12px; gap: 22px 12px; }
   .note { width: calc(50% - 6px); min-height: 150px; padding: 22px 10px 10px; }
@@ -292,6 +313,13 @@ footer { display: grid; justify-items: center; gap: 12px; }
       </div>
     </form>
   </footer>
+</div>
+
+<div class="music">
+  <div class="player" id="player" hidden></div>
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false">
+    <span aria-hidden="true">♪</span> <span id="musicLabel">나무의 노래 틀기</span>
+  </button>
 </div>
 
 <script src="config.js"></script>
@@ -615,6 +643,26 @@ $("#exportBtn").addEventListener("click", () => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   $("#sendNote").textContent = "지금까지의 포스트잇과 편지를 파일로 저장했어요.";
+});
+
+/* 노래: 누르면 그때 플레이어를 만들어 재생 (브라우저는 소리 자동재생을 막음) */
+const SONG = "HHpJ297YhqM";
+$("#musicBtn").addEventListener("click", () => {
+  const player = $("#player");
+  const on = player.hidden;
+  if (on) {
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${SONG}?autoplay=1&loop=1&playlist=${SONG}&playsinline=1&rel=0`;
+    f.title = "나무의 노래";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    player.replaceChildren(f);
+  } else {
+    player.replaceChildren();
+  }
+  player.hidden = !on;
+  $("#musicBtn").setAttribute("aria-pressed", String(on));
+  $("#musicLabel").textContent = on ? "노래 끄기" : "나무의 노래 틀기";
 });
 
 /* 시작 */
